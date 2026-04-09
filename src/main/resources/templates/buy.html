@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>确认订单 - 闲转</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <div class="buy-container">
+        <div class="buy-header">
+            <h2>确认订单信息</h2>
+        </div>
+
+        <div class="buy-content">
+            <div class="product-info-card">
+                <h3>商品信息</h3>
+                <div class="product-info-buy">
+                    <div class="product-image-sm">
+                        <img th:src="${product.images != null ? product.images : '/images/default.png'}" alt="商品图片">
+                    </div>
+                    <div class="product-detail-info">
+                        <h4 th:text="${product.title}">商品标题</h4>
+                        <p class="product-price-buy">¥ <span th:text="${product.price}">0</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <form action="/order/create" method="post" class="order-form">
+                <input type="hidden" name="productId" th:value="${product.id}">
+
+                <div class="form-card">
+                    <h3>收货信息</h3>
+                    <div class="form-group">
+                        <label>收货人姓名 <span class="required">*</span></label>
+                        <input type="text" name="receiverName" required th:value="${user.realName != null ? user.realName : user.username}">
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话 <span class="required">*</span></label>
+                        <input type="tel" name="receiverPhone" required th:value="${user.phone}">
+                    </div>
+                    <div class="form-group">
+                        <label>收货地址 <span class="required">*</span></label>
+                        <input type="text" name="receiverAddress" required th:value="${user.address}">
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h3>订单备注</h3>
+                    <div class="form-group">
+                        <textarea name="buyerRemark" rows="3" placeholder="选填，可备注对商品的特殊要求"></textarea>
+                    </div>
+                </div>
+
+                <div class="order-summary">
+                    <div class="summary-item">
+                        <span>商品金额：</span>
+                        <span>¥ <span th:text="${product.price}">0</span></span>
+                    </div>
+                    <div class="summary-item total">
+                        <span>实付金额：</span>
+                        <span class="total-price">¥ <span th:text="${product.price}">0</span></span>
+                    </div>
+                </div>
+
+                <div class="order-actions-buy">
+                    <button type="submit" class="btn-submit-order">提交订单</button>
+                    <a th:href="'/product/' + ${product.id}" class="btn-back">返回</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

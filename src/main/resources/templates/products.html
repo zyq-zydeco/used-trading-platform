@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>商品列表 - 闲转</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <div class="products-layout">
+        <!-- 侧边栏筛选 -->
+        <aside class="products-sidebar">
+            <div class="filter-section">
+                <h3>商品分类</h3>
+                <ul class="category-list">
+                    <li>
+                        <a href="/products" th:classappend="${currentCategory == null ? 'active' : ''}">全部商品</a>
+                    </li>
+                    <li th:each="cat : ${categories}">
+                        <a th:href="'/products?categoryId=' + ${cat.id}"
+                           th:classappend="${currentCategory == cat.id ? 'active' : ''}"
+                           th:text="${cat.name}">分类名称</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="filter-section">
+                <h3>价格筛选</h3>
+                <div class="price-filter">
+                    <input type="number" id="minPrice" placeholder="最低价" step="0.01">
+                    <span> - </span>
+                    <input type="number" id="maxPrice" placeholder="最高价" step="0.01">
+                    <button id="priceFilterBtn" class="filter-btn">确定</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>商品成色</h3>
+                <div class="condition-filter">
+                    <label><input type="checkbox" value="全新"> 全新</label>
+                    <label><input type="checkbox" value="几乎全新"> 几乎全新</label>
+                    <label><input type="checkbox" value="有使用痕迹"> 有使用痕迹</label>
+                    <label><input type="checkbox" value="明显磨损"> 明显磨损</label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 商品列表区域 -->
+        <div class="products-main">
+            <!-- 排序和结果统计 -->
+            <div class="products-header">
+                <div class="result-count">
+                    共找到 <span th:text="${#lists.size(products)}">0</span> 件商品
+                </div>
+                <div class="sort-options">
+                    <span>排序：</span>
+                    <a href="#" class="sort-btn active" data-sort="default">默认</a>
+                    <a href="#" class="sort-btn" data-sort="price_asc">价格升序</a>
+                    <a href="#" class="sort-btn" data-sort="price_desc">价格降序</a>
+                    <a href="#" class="sort-btn" data-sort="time">最新发布</a>
+                </div>
+            </div>
+
+            <!-- 搜索结果提示 -->
+            <div th:if="${keyword != null and keyword != ''}" class="search-tip">
+                搜索 "<span th:text="${keyword}">关键词</span>" 的结果
+                <a href="/products" class="clear-search">清除搜索</a>
+            </div>
+
+            <!-- 商品网格 -->
+            <div th:if="${#lists.size(products) > 0}" class="product-grid">
+                <div th:each="product : ${products}" class="product-card">
+                    <a th:href="'/product/' + ${product.id}">
+                        <div class="product-image">
+                            <img th:src="${product.images != null and product.images != '' ? product.images : '/images/default.png'}"
+                                 alt="商品图片"
+                                 onerror="this.src='/images/default.png'">
+                            <div th:if="${product.status != '在售'}" class="product-status-badge">
+                                <span th:text="${product.status}"></span>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <h4 class="product-title" th:text="${product.title}">商品标题</h4>
+                            <p class="product-price">¥ <span th:text="${product.price}">0</span></p>
+                            <div class="product-meta">
+                                <span class="product-condition" th:if="${product.condition != null}" th:text="${product.condition}">成色</span>
+                                <span class="product-views">👁 [[${product.viewCount}]]</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 空状态提示 -->
+            <div th:if="${#lists.size(products) == 0}" class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <p>没有找到相关商品</p>
+                <p class="empty-hint">试试其他关键词或分类吧~</p>
+                <a href="/products" class="btn-empty">查看全部商品</a>
+            </div>
+
+            <!-- 分页 -->
+            <div th:if="${#lists.size(products) > 0}" class="pagination">
+                <a href="#" class="page-prev">上一页</a>
+                <a href="#" class="page-num active">1</a>
+                <a href="#" class="page-num">2</a>
+                <a href="#" class="page-num">3</a>
+                <a href="#" class="page-next">下一页</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script>
+    // 获取URL参数
+    function getUrlParam(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+    }
+
+    // 价格筛选
+    document.getElementById('priceFilterBtn')?.addEventListener('click', function() {
+        const minPrice = document.getElementById('minPrice').value;
+        const maxPrice = document.getElementById('maxPrice').value;
+        const currentUrl = new URL(window.location.href);
+
+        if (minPrice) {
+            currentUrl.searchParams.set('minPrice', minPrice);
+        } else {
+            currentUrl.searchParams.delete('minPrice');
+        }
+
+        if (maxPrice) {
+            currentUrl.searchParams.set('maxPrice', maxPrice);
+        } else {
+            currentUrl.searchParams.delete('maxPrice');
+        }
+
+        currentUrl.searchParams.set('page', '1');
+        window.location.href = currentUrl.toString();
+    });
+
+    // 价格筛选初始化（从URL读取已有值）
+    const minPriceParam = getUrlParam('minPrice');
+    const maxPriceParam = getUrlParam('maxPrice');
+    if (minPriceParam) {
+        document.getElementById('minPrice').value = minPriceParam;
+    }
+    if (maxPriceParam) {
+        document.getElementById('maxPrice').value = maxPriceParam;
+    }
+
+    // 排序功能
+    const sortBtns = document.querySelectorAll('.sort-btn');
+    sortBtns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const sortType = this.dataset.sort;
+            const currentUrl = new URL(window.location.href);
+
+            if (sortType === 'default') {
+                currentUrl.searchParams.delete('sort');
+            } else {
+                currentUrl.searchParams.set('sort', sortType);
+            }
+
+            currentUrl.searchParams.set('page', '1');
+            window.location.href = currentUrl.toString();
+        });
+    });
+
+    // 高亮当前排序方式
+    const currentSort = getUrlParam('sort');
+    if (currentSort) {
+        sortBtns.forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.sort === currentSort) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    // 商品成色筛选
+    const conditionCheckboxes = document.querySelectorAll('.condition-filter input');
+    conditionCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const selectedConditions = [];
+            conditionCheckboxes.forEach(cb => {
+                if (cb.checked) {
+                    selectedConditions.push(cb.value);
+                }
+            });
+
+            const currentUrl = new URL(window.location.href);
+            if (selectedConditions.length > 0) {
+                currentUrl.searchParams.set('conditions', selectedConditions.join(','));
+            } else {
+                currentUrl.searchParams.delete('conditions');
+            }
+
+            currentUrl.searchParams.set('page', '1');
+            window.location.href = currentUrl.toString();
+        });
+    });
+
+    // 初始化成色筛选的选中状态
+    const conditionsParam = getUrlParam('conditions');
+    if (conditionsParam) {
+        const conditions = conditionsParam.split(',');
+        conditionCheckboxes.forEach(checkbox => {
+            if (conditions.includes(checkbox.value)) {
+                checkbox.checked = true;
+            }
+        });
+    }
+
+    // 图片加载失败处理
+    document.querySelectorAll('.product-image img').forEach(img => {
+        img.addEventListener('error', function() {
+            this.src = '/images/default.png';
+        });
+    });
+</script>
+</body>
+</html>

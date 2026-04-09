@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+</head>
+<body>
+<header th:fragment="header">
+    <div class="container">
+        <div class="logo">
+            <a href="/">
+                <h1>闲转</h1>
+                <span>让闲置流动起来</span>
+            </a>
+        </div>
+        <div class="search-bar">
+            <form action="/products" method="get">
+                <input type="text" name="keyword" placeholder="搜索商品..." class="search-input">
+                <button type="submit" class="search-btn">搜索</button>
+            </form>
+        </div>
+        <div class="user-actions">
+            <div th:if="${session.user == null}">
+                <a href="/login">登录</a>
+                <a href="/register">注册</a>
+            </div>
+            <div th:if="${session.user != null}">
+                <span>欢迎，[[${session.user.username}]]</span>
+                <a href="/publish">发布</a>
+                <a href="/my-products">我的发布</a>
+                <a href="/my-orders">我的订单</a>
+                <a href="/profile">个人中心</a>
+                <a th:if="${session.user.role == 'admin'}" href="/admin/dashboard">管理后台</a>
+                <a href="/logout">退出</a>
+            </div>
+        </div>
+    </div>
+</header>
+</body>
+</html>

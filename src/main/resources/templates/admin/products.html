@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>商品管理 - 闲转</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <ul>
+            <li><a href="/admin/dashboard">仪表盘</a></li>
+            <li><a href="/admin/users">用户管理</a></li>
+            <li><a href="/admin/products" class="active">商品管理</a></li>
+        </ul>
+    </div>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h2>商品管理</h2>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>商品名称</th>
+                <th>价格</th>
+                <th>卖家ID</th>
+                <th>状态</th>
+                <th>发布时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${products}">
+                <td th:text="${p.id}">1</td>
+                <td th:text="${p.title}">商品标题</td>
+                <td>¥ <span th:text="${p.price}">0</span></td>
+                <td th:text="${p.userId}">1</td>
+                <td>
+                    <span th:if="${p.status == '在售'}" class="status-selling">在售</span>
+                    <span th:if="${p.status == '已售出'}" class="status-sold">已售出</span>
+                    <span th:if="${p.status == '已下架'}" class="status-off">已下架</span>
+                </td>
+                <td th:text="${#temporals.format(p.createTime, 'yyyy-MM-dd')}">2024-01-01</td>
+                <td>
+                    <a th:href="'/product/' + ${p.id}" class="btn-sm btn-view" target="_blank">查看</a>
+                    <form th:if="${p.status == '在售'}" th:action="'/admin/product/' + ${p.id} + '/off'" method="post" style="display:inline">
+                        <button type="submit" class="btn-sm btn-danger" onclick="return confirm('确定强制下架该商品吗？')">下架</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

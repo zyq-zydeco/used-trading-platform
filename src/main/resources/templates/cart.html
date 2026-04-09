@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的收藏 - 闲转</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <div class="cart-container">
+        <div class="page-header">
+            <h2>我的收藏</h2>
+        </div>
+
+        <div class="empty-state">
+            <p>暂无收藏商品</p>
+            <a href="/products" class="btn-empty">去逛逛</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

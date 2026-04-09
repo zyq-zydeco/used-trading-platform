@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闲转 - 二手交易平台</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+    <div class="container">
+        <div class="logo">
+            <h1>闲转</h1>
+            <span>让闲置流动起来</span>
+        </div>
+        <div class="search-bar">
+            <form action="/products" method="get">
+                <input type="text" name="keyword" placeholder="搜索商品..." class="search-input">
+                <button type="submit" class="search-btn">搜索</button>
+            </form>
+        </div>
+        <div class="user-actions">
+            <div th:if="${session.user == null}">
+                <a href="/login">登录</a>
+                <a href="/register">注册</a>
+            </div>
+            <div th:if="${session.user != null}">
+                <span>欢迎，[[${session.user.username}]]</span>
+                <a href="/publish">发布</a>
+                <a href="/my-products">我的发布</a>
+                <a href="/my-orders">我的订单</a>
+                <a href="/profile">个人中心</a>
+                <a href="/logout">退出</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav class="category-nav">
+    <div class="container">
+        <ul>
+            <li><a href="/">全部</a></li>
+            <li th:each="cat : ${categories}">
+                <a th:href="'/products?categoryId=' + ${cat.id}">[[${cat.name}]]</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="banner">
+        <h2>闲置好物，淘你所爱</h2>
+        <p>买卖二手物品，环保又省钱</p>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <h3>最新发布</h3>
+            <a href="/products">查看更多 &gt;</a>
+        </div>
+        <div class="product-grid">
+            <div class="product-card" th:each="product : ${products}">
+                <a th:href="'/product/' + ${product.id}">
+                    <div class="product-image">
+                        <img th:src="${product.images != null ? product.images : '/images/default.png'}" alt="商品图片">
+                    </div>
+                    <div class="product-info">
+                        <h4 class="product-title" th:text="${product.title}">商品标题</h4>
+                        <p class="product-price">¥ <span th:text="${product.price}">0</span></p>
+                        <div class="product-meta">
+                            <span>浏览 [[${product.viewCount}]]</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div th:if="${products == null or products.isEmpty()}">
+            <p class="empty-tip">暂无商品，快去发布吧~</p>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2024 闲转二手交易平台</p>
+    </div>
+</footer>
+</body>
+</html>

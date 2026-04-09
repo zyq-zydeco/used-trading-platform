@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的商品 - 闲转</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <div class="my-products">
+        <div class="page-header">
+            <h2>我的商品</h2>
+            <a href="/publish" class="btn-primary">+ 发布新商品</a>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="selling">在售中</button>
+            <button class="tab-btn" data-tab="sold">已售出</button>
+            <button class="tab-btn" data-tab="off">已下架</button>
+        </div>
+
+        <div th:if="${products == null or products.isEmpty()}" class="empty-state">
+            <p>暂无商品</p>
+            <a href="/publish" class="btn-empty">去发布商品</a>
+        </div>
+
+        <div class="product-list" th:if="${products != null and !products.isEmpty()}">
+            <div th:each="product : ${products}" class="product-item">
+                <div class="product-item-image">
+                    <img th:src="${product.images != null ? product.images : '/images/default.png'}" alt="商品图片">
+                </div>
+                <div class="product-item-info">
+                    <h3 th:text="${product.title}">商品标题</h3>
+                    <p class="product-item-price">¥ <span th:text="${product.price}">0</span></p>
+                    <p class="product-item-meta">
+                        <span>浏览量: [[${product.viewCount}]]</span>
+                        <span>发布时间: <span th:text="${#temporals.format(product.createTime, 'yyyy-MM-dd')}"></span></span>
+                    </p>
+                    <p class="product-item-status">
+                        <span th:if="${product.status == '在售'}" class="status-selling">在售中</span>
+                        <span th:if="${product.status == '已售出'}" class="status-sold">已售出</span>
+                        <span th:if="${product.status == '已下架'}" class="status-off">已下架</span>
+                    </p>
+                </div>
+                <div class="product-item-actions">
+                    <a th:href="'/product/' + ${product.id}" class="btn-sm btn-view">查看</a>
+                    <a th:if="${product.status == '在售'}" th:href="'/product/' + ${product.id} + '/edit'" class="btn-sm btn-edit">编辑</a>
+                    <form th:if="${product.status == '在售'}" th:action="'/product/' + ${product.id} + '/off'" method="post" style="display:inline">
+                        <button type="submit" class="btn-sm btn-off" onclick="return confirm('确定要下架该商品吗？')">下架</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 闲转</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+<div class="auth-container">
+    <div class="auth-box">
+        <h2>登录</h2>
+        <p class="auth-subtitle">欢迎回来！</p>
+
+        <div th:if="${error}" class="error-message" th:text="${error}"></div>
+
+        <form action="/login" method="post">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" name="username" required placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" name="password" required placeholder="请输入密码">
+            </div>
+            <button type="submit" class="btn-auth">登录</button>
+        </form>
+        <p class="auth-link">
+            还没有账号？<a href="/register">立即注册</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

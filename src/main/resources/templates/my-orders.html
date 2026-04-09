@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的订单 - 闲转</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container">
+    <div class="my-orders">
+        <div class="page-header">
+            <h2>我的订单</h2>
+        </div>
+
+        <div class="orders-tabs">
+            <button class="order-tab-btn active" data-tab="buy">我买到的</button>
+            <button class="order-tab-btn" data-tab="sell">我卖出的</button>
+        </div>
+
+        <!-- 我买到的订单 -->
+        <div id="buyOrders" class="order-section">
+            <div th:if="${buyerOrders == null or buyerOrders.isEmpty()}" class="empty-state">
+                <p>暂无购买订单</p>
+                <a href="/products" class="btn-empty">去逛逛</a>
+            </div>
+            <div th:each="order : ${buyerOrders}" class="order-card">
+                <div class="order-header">
+                    <span class="order-no">订单号：[[${order.orderNo}]]</span>
+                    <span class="order-status" th:classappend="'status-' + ${order.status}">[[${order.status}]]</span>
+                </div>
+                <div class="order-content">
+                    <div class="order-product">
+                        <div class="order-product-info">
+                            <h4>商品订单</h4>
+                            <p>总金额：¥ <span th:text="${order.totalAmount}">0</span></p>
+                        </div>
+                    </div>
+                    <div class="order-actions">
+                        <a th:if="${order.status == '待付款'}" th:href="@{/order/{id}/pay(id=${order.id})}" class="btn-sm btn-pay" onclick="return confirm('确认支付吗？')">去支付</a>
+                        <a th:if="${order.status == '待付款'}" th:href="@{/order/{id}/cancel(id=${order.id})}" class="btn-sm btn-cancel" onclick="return confirm('确定取消订单吗？')">取消订单</a>
+                        <a th:if="${order.status == '待收货'}" th:href="@{/order/{id}/confirm(id=${order.id})}" class="btn-sm btn-confirm" onclick="return confirm('确认已收到商品吗？')">确认收货</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 我卖出的订单 -->
+        <div id="sellOrders" class="order-section" style="display:none">
+            <div th:if="${sellerOrders == null or sellerOrders.isEmpty()}" class="empty-state">
+                <p>暂无卖出订单</p>
+            </div>
+            <div th:each="order : ${sellerOrders}" class="order-card">
+                <div class="order-header">
+                    <span class="order-no">订单号：[[${order.orderNo}]]</span>
+                    <span class="order-status" th:classappend="'status-' + ${order.status}">[[${order.status}]]</span>
+                </div>
+                <div class="order-content">
+                    <div class="order-product">
+                        <div class="order-product-info">
+                            <h4>买家订单</h4>
+                            <p>金额：¥ <span th:text="${order.totalAmount}">0</span></p>
+                            <p>收货人：[[${order.receiverName}]]</p>
+                            <p>收货地址：[[${order.receiverAddress}]]</p>
+                        </div>
+                    </div>
+                    <div class="order-actions">
+                        <a th:if="${order.status == '待发货'}" th:href="@{/order/{id}/ship(id=${order.id})}" class="btn-sm btn-ship" onclick="return confirm('确认已发货吗？')">确认发货</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script>
+    // Tab切换
+    document.querySelectorAll('.order-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.order-tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const tab = btn.dataset.tab;
+            document.getElementById('buyOrders').style.display = tab === 'buy' ? 'block' : 'none';
+            document.getElementById('sellOrders').style.display = tab === 'sell' ? 'block' : 'none';
+        });
+    });
+</script>
+</body>
+</html>

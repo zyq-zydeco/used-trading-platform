@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理 - 闲转</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <ul>
+            <li><a href="/admin/dashboard">仪表盘</a></li>
+            <li><a href="/admin/users" class="active">用户管理</a></li>
+            <li><a href="/admin/products">商品管理</a></li>
+        </ul>
+    </div>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h2>用户管理</h2>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>手机号</th>
+                <th>角色</th>
+                <th>状态</th>
+                <th>注册时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.id}">1</td>
+                <td th:text="${u.username}">user1</td>
+                <td th:text="${u.phone}">138****0000</td>
+                <td th:text="${u.role == 'admin' ? '管理员' : '普通用户'}">普通用户</td>
+                <td>
+                    <span th:if="${u.status == 1}" class="status-active">正常</span>
+                    <span th:if="${u.status == 0}" class="status-disabled">禁用</span>
+                </td>
+                <td th:text="${#temporals.format(u.createTime, 'yyyy-MM-dd')}">2024-01-01</td>
+                <td>
+                    <form th:if="${u.status == 1 and u.role != 'admin'}" th:action="'/admin/user/' + ${u.id} + '/disable'" method="post" style="display:inline">
+                        <button type="submit" class="btn-sm btn-danger" onclick="return confirm('确定禁用该用户吗？')">禁用</button>
+                    </form>
+                    <form th:if="${u.status == 0 and u.role != 'admin'}" th:action="'/admin/user/' + ${u.id} + '/enable'" method="post" style="display:inline">
+                        <button type="submit" class="btn-sm btn-success" onclick="return confirm('确定启用该用户吗？')">启用</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
